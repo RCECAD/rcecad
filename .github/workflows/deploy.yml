@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy-web
+
+# OIDC: the federated credential is bound to refs/heads/main, so these ids are not secrets.
+env:
+  AZURE_CLIENT_ID: 37640ff5-2837-4370-9219-d654f908fbd4
+  AZURE_TENANT_ID: ef1f9e90-5ef6-43ea-a2e3-4297a03aa55e
+  AZURE_SUBSCRIPTION_ID: 055da702-1f1a-432c-af0f-7a8479e7a2a9
+  RESOURCE_GROUP: rcecad-rg
+  REGISTRY: rcecadacrd3zuzpgmdzcl6
+
+jobs:
+  deploy:
+    name: Deploy web to Azure
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      # Built on the runner: ACR Tasks (az acr build) is blocked on Azure for Students subscriptions.
+      - name: Build and push image
+        run: |
+          az acr login -n "$REGISTRY"
+          IMAGE="$REGISTRY.azurecr.io/rcecad-web:${{ github.sha }}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Roll out new revision
+        run: az containerapp update -g "$RESOURCE_GROUP" -n rcecad-web --image "$IMAGE" --query properties.latestRevisionName -o tsv
