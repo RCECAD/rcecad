@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.idea
+.husky
+.clerk
+.env*
+test-results
+playwright-report
+coverage
+tests
+*.tsbuildinfo
