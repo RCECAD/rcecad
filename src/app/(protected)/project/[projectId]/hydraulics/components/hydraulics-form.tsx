@@ -703,7 +703,7 @@ export function HydraulicsForm({ projectId }: Readonly<HydraulicsFormProps>) {
             </p>
           </div>
           <p className="text-xs text-muted-foreground sm:col-span-2">
-            Consulte as fontes normativas e as justificativas na Memória de
+            Consulte as fontes normativas e as justificativas no Memorial de
             cálculo.
           </p>
         </CardContent>

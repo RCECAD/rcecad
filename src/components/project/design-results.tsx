@@ -142,7 +142,7 @@ export function DesignResults({
   const tabs: [string, string][] = [
     ["summary", "Resumo Executivo"],
     ["table", "Resultados por trecho"],
-    ["memory", "Memória de cálculo"],
+    ["memory", "Memorial de cálculo"],
     ["findings", "Não conformidades"],
     ...(network ? [["drawing", "Planta e Perfil"] as [string, string]] : []),
   ];

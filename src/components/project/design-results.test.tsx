@@ -171,7 +171,7 @@ describe("CDRE outcomes", () => {
     expect(qi).toHaveTextContent(/^0 \/ —$/);
     await user.click(screen.getByRole("link", { name: "T-01" }));
     expect(
-      screen.getByRole("tab", { name: "Memória de cálculo" }),
+      screen.getByRole("tab", { name: "Memorial de cálculo" }),
     ).toHaveAttribute("aria-selected", "true");
     expect(screen.getByText("Vazão inicial (Qi)")).toBeVisible();
     await user.click(screen.getByRole("tab", { name: "Não conformidades" }));

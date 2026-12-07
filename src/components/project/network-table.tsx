@@ -1,10 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { projectQueryKeys } from "@/api/client/query-keys";
 import { parseClientJson } from "@/api/client/response";
+import type { NetworkDesign } from "@/api/contracts/design";
 import { projectDetailResponseSchema } from "@/api/contracts/spring";
 import { Button } from "@/components/ui/button";
 import {
@@ -159,7 +160,15 @@ function SortableTable<T extends { id: string }>({
   );
 }
 
-type SegmentRow = ReturnType<typeof segmentRows>[number] & { id: string };
+type DesignedChoice = {
+  diameterMm: number;
+  material: string;
+  diameterImposed: boolean;
+};
+type SegmentRow = ReturnType<typeof segmentRows>[number] & {
+  id: string;
+  choice?: DesignedChoice;
+};
 type NodeRow = ReturnType<typeof nodeRows>[number];
 
 const segmentColumns: Column<SegmentRow>[] = [
@@ -224,10 +233,20 @@ const segmentColumns: Column<SegmentRow>[] = [
   },
   {
     key: "diameter",
-    label: "DN imposto",
-    value: (r) => r.segment.fixedDiameterMm,
+    label: "DN (mm)",
+    value: (r) => r.choice?.diameterMm ?? r.segment.fixedDiameterMm,
+    render: (r) => {
+      const diameter = r.choice?.diameterMm ?? r.segment.fixedDiameterMm;
+      if (diameter === null) return null;
+      const imposed = r.choice?.diameterImposed ?? true;
+      return imposed ? `${diameter} (imposto)` : diameter;
+    },
   },
-  { key: "material", label: "Material", value: (r) => r.segment.material },
+  {
+    key: "material",
+    label: "Material",
+    value: (r) => r.choice?.material ?? r.segment.material,
+  },
 ];
 
 const nodeColumns: Column<NodeRow>[] = [
@@ -292,17 +311,27 @@ export function NetworkTable({ projectId }: { projectId: string }) {
     retry: false,
     refetchOnWindowFocus: false,
   });
+  // Reads the latest design only if another tab already ran it; never triggers a calculation.
+  const design = useQuery<NetworkDesign>({
+    queryKey: projectQueryKeys.calculations(projectId),
+    queryFn: skipToken,
+  });
   const panelId = useId();
   const term = search.trim().toLocaleLowerCase("pt-BR");
-  const segments = useMemo(
-    () =>
-      network.data
-        ? segmentRows(network.data)
-            .filter((row) => matchesCode(row.segment.code, term))
-            .map((row) => ({ ...row, id: row.segment.id }))
-        : [],
-    [network.data, term],
-  );
+  const segments = useMemo(() => {
+    if (!network.data) return [];
+    const choices = new Map<string, DesignedChoice>();
+    design.data?.segments?.forEach((item) => {
+      if ("choice" in item) choices.set(item.segmentId, item.choice);
+    });
+    return segmentRows(network.data)
+      .filter((row) => matchesCode(row.segment.code, term))
+      .map((row) => ({
+        ...row,
+        id: row.segment.id,
+        choice: choices.get(row.segment.id),
+      }));
+  }, [network.data, design.data, term]);
   const nodes = useMemo(
     () =>
       network.data
