@@ -117,7 +117,7 @@ export function ProjectCreateDialog({
           : "Projeto criado com sucesso.",
       );
       router.push(
-        `/project/${project.id}/${importing ? "sizing" : "general-data"}`,
+        `/project/${project.id}/${importing ? "overview" : "general-data"}`,
       );
       router.refresh();
       onClose();

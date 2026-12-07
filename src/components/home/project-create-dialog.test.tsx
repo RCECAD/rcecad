@@ -129,7 +129,7 @@ describe("project upload dialog", () => {
       basin: "Centro",
     });
     await waitFor(() =>
-      expect(mocks.push).toHaveBeenCalledWith(`/project/${id}/sizing`),
+      expect(mocks.push).toHaveBeenCalledWith(`/project/${id}/overview`),
     );
     expect(file.slice).toHaveBeenCalledWith(0, 18);
   });
@@ -167,7 +167,7 @@ describe("project upload dialog", () => {
     await screen.findByRole("region", { name: "Pré-visualização do DXF" });
     submitImport();
     await waitFor(() =>
-      expect(mocks.push).toHaveBeenCalledWith(`/project/${id}/sizing`),
+      expect(mocks.push).toHaveBeenCalledWith(`/project/${id}/overview`),
     );
   });
 
@@ -190,7 +190,7 @@ describe("project upload dialog", () => {
     );
     submitImport();
     await waitFor(() =>
-      expect(mocks.push).toHaveBeenCalledWith(`/project/${id}/sizing`),
+      expect(mocks.push).toHaveBeenCalledWith(`/project/${id}/overview`),
     );
     expect(fetchMock.mock.calls.map(([path]) => path)).toEqual([
       "/api/projects/dxf-preview",
