@@ -86,7 +86,7 @@ describe("segment flows", () => {
     });
 
     expect(screen.getByText("Informado")).toBeVisible();
-    expect(screen.getByText("Calculado: 0,35")).toBeVisible();
+    expect(screen.getByText("Calculado: 0,350")).toBeVisible();
     expect(screen.getByText("Inclui vazão informada a montante")).toBeVisible();
     expect(
       screen.getByRole("button", { name: /Restaurar calculado/ }),
@@ -107,10 +107,10 @@ describe("segment flows", () => {
       },
     ]);
 
-    expect(screen.getByText("Contribuições concentradas")).toBeVisible();
+    expect(screen.getByText("Vazões concentradas")).toBeVisible();
     expect(screen.getByText("1 cadastrada")).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "+2 / 3 L/s Hospital" }),
+      screen.getByRole("link", { name: "+2,000 / 3,000 L/s Hospital" }),
     ).toHaveAttribute("href", `#contribution-${id(101)}`);
   });
 
@@ -118,7 +118,7 @@ describe("segment flows", () => {
     setup({ minimumDesignDischargeLps: 1.5 });
 
     expect(
-      screen.getAllByText("Dimensionado com o mínimo de 1,5").length,
+      screen.getAllByText("Dimensionado com o mínimo de 1,500").length,
     ).toBeGreaterThan(0);
   });
 

@@ -53,6 +53,7 @@ const HORIZONS: { key: Horizon; label: string; short: string }[] = [
 const DECIMALS = 3;
 
 const lpsFormat = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: DECIMALS,
   maximumFractionDigits: DECIMALS,
 });
 const round = (value: number) => Number(value.toFixed(DECIMALS));
@@ -72,8 +73,8 @@ function effective(flow: SegmentFlow, horizon: Horizon) {
 }
 function savedDraft(flow: SegmentFlow): Draft {
   return {
-    initial: String(round(flow.initialLps)),
-    final: String(round(flow.finalLps)),
+    initial: flow.initialLps.toFixed(DECIMALS),
+    final: flow.finalLps.toFixed(DECIMALS),
   };
 }
 
@@ -234,10 +235,10 @@ export function SegmentFlowsEditor({ projectId }: { projectId: string }) {
       <CardHeader>
         <CardTitle>Vazões por trecho</CardTitle>
         <CardDescription>
-          Calculadas pelo sistema com os parâmetros, a rede e as contribuições
-          concentradas. Para hospital, indústria ou escola, cadastre uma
-          contribuição concentrada; edite a vazão do trecho só quando souber o
-          total por medição ou estudo, pois ela fica fixa e segue para jusante.
+          Calculadas pelo sistema com os parâmetros, a rede e as vazões
+          concentradas. Para hospital, indústria ou escola, cadastre uma vazão
+          concentrada; edite a vazão do trecho só quando souber o total por
+          medição ou estudo, pois ela fica fixa e segue para jusante.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex min-w-0 flex-col gap-4">
@@ -336,7 +337,7 @@ export function SegmentFlowsEditor({ projectId }: { projectId: string }) {
               aria-hidden="true"
               className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
             />
-            <span className="font-medium">Contribuições concentradas</span>
+            <span className="font-medium">Vazões concentradas</span>
             <span className="ml-auto text-muted-foreground">
               {contributionCount === 0
                 ? "Nenhuma cadastrada"
